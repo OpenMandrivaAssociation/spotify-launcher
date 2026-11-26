@@ -1,42 +1,47 @@
 %global debug_package %{nil}
 
+%define gpg pubkey_5384CE82BA52C83A.gpg
+# update this from source file data/pubkey_*.gpg
+
 Name:		spotify-launcher
-Version:	0.6.4
+Version:	0.6.7
 Release:	1
 Source0:	https://github.com/kpcyrd/spotify-launcher/archive/v%{version}/%{name}-%{version}.tar.gz
-Source1:    %{name}-%{version}-vendor.tar.gz
-Summary:	Client for spotifies apt repository in Rust
+Source1:    %{name}-%{version}-vendor.tar.xz
+Summary:	Client for spotify's apt repository in Rust
 URL:		https://github.com/kpcyrd/spotify-launcher
-License:	Apache 2.0
+License:	Apache-2.0
 Group:		Application/Audio
 
 BuildRequires:	cargo
 BuildRequires:	pkgconfig(liblzma)
-
+BuildRequires:  pkgconfig(ayatana-appindicator3-0.1)
 
 Requires:	%mklibname sequoia-sqv
 Requires: zenity-gtk
 
 %description
-%summary
+%summary.
 
 %prep
 %autosetup -p1
 tar -zxf %{SOURCE1}
-mkdir -p .cargo
-cat >> .cargo/config.toml << EOF
-[source.crates-io]
-replace-with = "vendored-sources"
+%cargo_prep -v vendor
 
-[source."git+https://github.com/SoftbearStudios/bitcode.git?rev=5f25a59"]
-git = "https://github.com/SoftbearStudios/bitcode.git"
-rev = "5f25a59"
-replace-with = "vendored-sources"
-
-[source.vendored-sources]
-directory = "vendor"
-
-EOF
+#mkdir -p .cargo
+#cat >> .cargo/config.toml << EOF
+#[source.crates-io]
+#replace-with = "vendored-sources"
+#
+#[source."git+https://github.com/SoftbearStudios/bitcode.git?rev=5f25a59"]
+#git = "https://github.com/SoftbearStudios/bitcode.git"
+#rev = "5f25a59"
+#replace-with = "vendored-sources"
+#
+#[source.vendored-sources]
+#directory = "vendor"
+#
+#EOF
 
 %build
 cargo build --release --frozen
@@ -44,7 +49,7 @@ cargo build --release --frozen
 %install
 install -Dm 755 target/release/spotify-launcher %{buildroot}%{_bindir}/%{name}
 
-install -Dm 644 data/pubkey_C85668DF69375001.gpg %{buildroot}%{_datadir}/%{name}/keyring.pgp
+install -Dm 644 data/%{gpg} %{buildroot}%{_datadir}/%{name}/keyring.pgp
 
 install -Dm644 contrib/spotify-launcher.desktop %{buildroot}%{_datadir}/applications/%{name}.desktop
 
