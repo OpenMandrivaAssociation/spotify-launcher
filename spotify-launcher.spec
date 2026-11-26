@@ -26,22 +26,15 @@ Requires: zenity-gtk
 %prep
 %autosetup -p1
 tar -zxf %{SOURCE1}
-%cargo_prep -v vendor
+mkdir -p .cargo
+cat >> .cargo/config.toml << EOF
+[source.crates-io]
+replace-with = "vendored-sources"
 
-#mkdir -p .cargo
-#cat >> .cargo/config.toml << EOF
-#[source.crates-io]
-#replace-with = "vendored-sources"
-#
-#[source."git+https://github.com/SoftbearStudios/bitcode.git?rev=5f25a59"]
-#git = "https://github.com/SoftbearStudios/bitcode.git"
-#rev = "5f25a59"
-#replace-with = "vendored-sources"
-#
-#[source.vendored-sources]
-#directory = "vendor"
-#
-#EOF
+[source.vendored-sources]
+directory = "vendor"
+
+EOF
 
 %build
 cargo build --release --frozen
